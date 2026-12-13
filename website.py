@@ -513,7 +513,7 @@ st.markdown("""
 /* Book count text */
 .stCaption,
 .stMarkdown p {
-    color: #000000 !important;
+    color: #ffffff !important;
 }
 
 .main .block-container {
