@@ -535,11 +535,6 @@ a[href*="github.com"] {
    HIDE HEADER BUT KEEP NAVBAR ARROW
 ========================================= */
 
-/* Hide Streamlit header */
-header[data-testid="stHeader"] {
-    display: none !important;
-}
-
 /* Keep collapsed sidebar control visible */
 [data-testid="stSidebarCollapsedControl"] {
     display: flex !important;
