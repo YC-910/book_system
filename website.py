@@ -498,35 +498,6 @@ def category_bar_chart():
 st.markdown("""
 <style>
 
-/* Hide Streamlit top-right toolbar icons */
-
-[data-testid="stToolbar"] {
-    display: none !important;
-}
-
-/* Hide Deploy button */
-
-[data-testid="stAppDeployButton"] {
-    display: none !important;
-}
-
-/* Hide Main Menu */
-
-#MainMenu {
-    visibility: hidden !important;
-}
-
-/* Hide Header */
-
-header[data-testid="stHeader"] {
-    background: transparent !important;
-}
-
-/* Hide Manage App menu */
-
-[data-testid="stStatusWidget"] {
-    display: none !important;
-}
 
 /* Main background */
 
