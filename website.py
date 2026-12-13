@@ -1,4 +1,3 @@
-
 # =====================================================
 # 📚 书橱记录系统
 # Book Library Management System
@@ -289,7 +288,7 @@ section[data-testid="stSidebar"],
 
 .book-card {
 
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.7);
 
     padding: 18px;
     border-radius: 14px;
