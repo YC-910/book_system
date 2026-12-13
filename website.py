@@ -668,32 +668,38 @@ def generate_library_report():
     return filename
 
 
+
 # =====================================================
 # CUSTOM CSS
 # =====================================================
 
-import base64
-
-with open("aquarius.png", "rb") as image_file:
-    encoded_image = base64.b64encode(
-        image_file.read()
-    ).decode()
-
 st.markdown("""
 <style>
 
+/* Main application background */
+.stApp {
+    background: url("https://raw.githubusercontent.com/YC-910/book_system/refs/heads/Python/aquarius.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Main content layout */
 .main .block-container {
     padding-top: 1rem;
     padding-left: 2rem;
     padding-right: 2rem;
 }
 
+/* Title */
 .title {
     font-size: 42px;
     font-weight: bold;
     margin-bottom: 10px;
 }
 
+/* Book cards */
 .book-card {
     background: white;
     padding: 18px;
@@ -716,13 +722,13 @@ st.markdown("""
     background: #f8f9fa;
 }
 
+/* Sidebar */
 section[data-testid="stSidebar"] {
     background-color: #0f172a;
 }
 
 </style>
 """, unsafe_allow_html=True)
-
 
 # =====================================================
 # SESSION STATE
