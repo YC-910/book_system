@@ -3,5 +3,4 @@ pandas
 gspread
 google-auth
 rapidfuzz
-openai
 plotly
