@@ -31,6 +31,11 @@ st.set_page_config(
 @st.cache_resource
 def connect_google_sheets():
 
+    import gspread
+    import streamlit as st
+
+    from google.oauth2.service_account import Credentials
+
     scope = [
         "https://www.googleapis.com/auth/spreadsheets",
         "https://www.googleapis.com/auth/drive"
@@ -41,6 +46,13 @@ def connect_google_sheets():
     )
 
     service_account_info.pop("type", None)
+
+    # Fix escaped newline characters if present
+    private_key = service_account_info["private_key"]
+
+    service_account_info["private_key"] = (
+        private_key.replace("\\n", "\n").strip() + "\n"
+    )
 
     creds = Credentials.from_service_account_info(
         service_account_info,
@@ -53,9 +65,7 @@ def connect_google_sheets():
         st.secrets["GOOGLE_SHEET_ID"]
     )
 
-    sheet = spreadsheet.worksheet("纸质书")
-
-    return sheet
+    return spreadsheet.worksheet("纸质书")
 
 sheet = connect_google_sheets()
 
