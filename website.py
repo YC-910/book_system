@@ -532,6 +532,10 @@ a[href*="github.com"] {
     opacity: 1 !important;
 }
 
+/* Hide GitHub only */
+a[href*="github.com"] {
+    display: none !important;
+}
 
 /* =========================================
    HEADER - KEEP NAVBAR FUNCTIONAL
