@@ -511,6 +511,34 @@ st.markdown("""
    MAIN BACKGROUND
 ========================================= */
 
+/* =========================================
+   HIDE STREAMLIT HEADER ICONS
+   Star / GitHub / Edit
+========================================= */
+
+/* Hide Star */
+a[aria-label*="star" i],
+button[aria-label*="star" i],
+a[title*="star" i],
+button[title*="star" i] {
+    display: none !important;
+}
+
+/* Hide GitHub */
+a[href*="github.com"],
+a[aria-label*="github" i],
+button[aria-label*="github" i] {
+    display: none !important;
+}
+
+/* Hide Edit */
+a[aria-label*="edit" i],
+button[aria-label*="edit" i],
+a[title*="edit" i],
+button[title*="edit" i] {
+    display: none !important;
+}
+
 .stApp {
 
     background: url(
