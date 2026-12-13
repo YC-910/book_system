@@ -625,11 +625,17 @@ section[data-testid="stSidebar"],
 }
 
 /* =========================================
-   GAP BETWEEN BOOK ROWS
+   SPACE BETWEEN BOOK ROWS
 ========================================= */
 
+/* Add vertical spacing between rows */
+div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] {
+    margin-bottom: 22px !important;
+}
+
+/* Keep spacing between individual book cards */
 div[data-testid="stHorizontalBlock"] {
-    row-gap: 18px !important;
+    column-gap: 15px !important;
 }
 
 /* =========================================
