@@ -498,41 +498,61 @@ def category_bar_chart():
 st.markdown("""
 <style>
 
-/* Hide Star, Edit and GitHub only */
+/* =========================================
+   HIDE STAR, EDIT AND GITHUB ONLY
+========================================= */
 
-/* Hide Star and Edit buttons */
-[data-testid="stToolbar"] button[title*="Star"],
-[data-testid="stToolbar"] button[aria-label*="Star"],
-[data-testid="stToolbar"] button[title*="Edit"],
-[data-testid="stToolbar"] button[aria-label*="Edit"] {
+/* Hide Star buttons */
+button[aria-label*="star" i],
+button[title*="star" i],
+a[aria-label*="star" i],
+a[title*="star" i] {
+    display: none !important;
+}
+
+/* Hide Edit buttons */
+button[aria-label*="edit" i],
+button[title*="edit" i],
+a[aria-label*="edit" i],
+a[title*="edit" i] {
     display: none !important;
 }
 
 /* Hide GitHub logo/link */
-[data-testid="stToolbar"] a[href*="github.com"] {
+a[href*="github.com"] {
     display: none !important;
 }
 
 /* Keep Share visible */
-[data-testid="stToolbar"] button[title*="Share"],
-[data-testid="stToolbar"] button[aria-label*="Share"] {
+[data-testid="stToolbar"] button[title*="Share" i],
+[data-testid="stToolbar"] button[aria-label*="Share" i] {
     display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
-/* Keep Navbar arrow visible and white */
+/* =========================================
+   KEEP NAVBAR ARROW VISIBLE AND WHITE
+========================================= */
+
 [data-testid="stSidebarCollapsedControl"] {
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
 }
 
-[data-testid="stSidebarCollapsedControl"] button svg {
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stSidebarCollapsedControl"] button svg path {
     color: white !important;
     fill: white !important;
     stroke: white !important;
+    opacity: 1 !important;
 }
 
-/* Main background */
+/* =========================================
+   MAIN BACKGROUND
+========================================= */
 
 .stApp {
     background: url("https://raw.githubusercontent.com/YC-910/book_system/refs/heads/Python/aquarius.png");
@@ -542,7 +562,9 @@ st.markdown("""
     background-attachment: fixed;
 }
 
-/* Main title */
+/* =========================================
+   MAIN TITLE
+========================================= */
 
 .title {
     font-size: 42px;
@@ -550,7 +572,9 @@ st.markdown("""
     margin-bottom: 10px;
 }
 
-/* Book cards */
+/* =========================================
+   BOOK CARDS
+========================================= */
 
 .book-card {
     background: white;
@@ -574,7 +598,9 @@ st.markdown("""
     background: #f8f9fa;
 }
 
-/* Sidebar */
+/* =========================================
+   SIDEBAR
+========================================= */
 
 section[data-testid="stSidebar"] {
     background-color: #0f172a;
@@ -588,7 +614,6 @@ section[data-testid="stSidebar"] span {
 
 </style>
 """, unsafe_allow_html=True)
-
 
 # =====================================================
 # 15. SESSION STATE
