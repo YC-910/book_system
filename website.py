@@ -497,6 +497,15 @@ def category_bar_chart():
 
 st.markdown("""
 <style>
+/* Main background */
+
+.stApp {
+    background: url("https://raw.githubusercontent.com/YC-910/book_system/refs/heads/Python/aquarius.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
 
 /* Main title */
 
