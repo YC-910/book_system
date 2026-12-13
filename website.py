@@ -752,67 +752,6 @@ elif page == "我的藏书":
                             unsafe_allow_html=True
                         )
 
-                        if st.button(
-                            "删除",
-                            key=f"delete_{category}_{start}_{i}"
-                        ):
-
-                            st.session_state.delete_target = (
-                                book,
-                                category
-                            )
-
-    if st.session_state.delete_target:
-
-        book, category = st.session_state.delete_target
-
-        st.warning(
-            f"确定要删除《{book}》吗？"
-        )
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-
-            if st.button(
-                "确认删除",
-                type="primary"
-            ):
-
-                try:
-
-                    success = delete_book(
-                        book,
-                        category
-                    )
-
-                    st.session_state.delete_target = None
-
-                    if success:
-
-                        st.success("书籍删除成功！")
-
-                    else:
-
-                        st.error("找不到该书籍。")
-
-                    st.rerun()
-
-                except Exception as error:
-
-                    st.error(
-                        f"删除失败：{error}"
-                    )
-
-        with col2:
-
-            if st.button("取消删除"):
-
-                st.session_state.delete_target = None
-
-                st.rerun()
-
-
 # =====================================================
 # 20. ADD BOOKS
 # =====================================================
