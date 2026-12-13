@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import gspread
@@ -37,8 +36,14 @@ def connect_google_sheets():
         "https://www.googleapis.com/auth/drive"
     ]
 
-    creds = Credentials.from_service_account_file(
-        "credentials.json",
+    service_account_info = dict(
+        st.secrets["gcp_service_account"]
+    )
+
+    service_account_info.pop("type", None)
+
+    creds = Credentials.from_service_account_info(
+        service_account_info,
         scopes=scope
     )
 
@@ -51,7 +56,6 @@ def connect_google_sheets():
     sheet = spreadsheet.worksheet("纸质书")
 
     return sheet
-
 
 sheet = connect_google_sheets()
 
