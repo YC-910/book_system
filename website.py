@@ -733,16 +733,16 @@ elif page == "我的藏书":
 
                 continue
 
-            for start in range(0, len(books), 5):
+           for start in range(0, len(books), 5):
 
                 current_books = books[start:start + 5]
-
+            
                 columns = st.columns(5)
-
+            
                 for i, book in enumerate(current_books):
-
+            
                     with columns[i]:
-
+            
                         st.markdown(
                             f"""
                             <div class="book-card">
@@ -751,6 +751,10 @@ elif page == "我的藏书":
                             """,
                             unsafe_allow_html=True
                         )
+            
+                # Add vertical spacing between rows
+                st.write("")
+                st.write("")
 
 # =====================================================
 # 20. ADD BOOKS
