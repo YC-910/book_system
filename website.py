@@ -624,6 +624,13 @@ section[data-testid="stSidebar"],
 
 }
 
+/* =========================================
+   GAP BETWEEN BOOK ROWS
+========================================= */
+
+div[data-testid="stHorizontalBlock"] {
+    row-gap: 18px !important;
+}
 
 /* =========================================
    HORIZONTAL NAVIGATION
