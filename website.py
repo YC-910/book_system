@@ -510,6 +510,12 @@ st.markdown("""
 
 /* Main content */
 
+/* Book count text */
+.stCaption,
+.stMarkdown p {
+    color: #000000 !important;
+}
+
 .main .block-container {
     padding-top: 1rem;
     padding-left: 2rem;
