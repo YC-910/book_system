@@ -1,3 +1,4 @@
+
 # =====================================================
 # 📚 书橱记录系统
 # Book Library Management System
@@ -7,7 +8,6 @@ import streamlit as st
 import pandas as pd
 import gspread
 import plotly.express as px
-import os
 import json
 
 from datetime import datetime
@@ -66,7 +66,14 @@ def connect_google_sheets():
     return worksheet
 
 
-sheet = connect_google_sheets()
+try:
+
+    sheet = connect_google_sheets()
+
+except Exception as error:
+
+    st.error(f"Google Sheets 连接失败：{error}")
+    st.stop()
 
 
 # =====================================================
@@ -79,6 +86,7 @@ def load_data():
     data = sheet.get_all_values()
 
     if not data:
+
         return pd.DataFrame()
 
     headers = data[0]
@@ -100,6 +108,7 @@ def load_data():
 
 
 df = load_data()
+
 
 if df.empty and len(df.columns) == 0:
 
@@ -491,7 +500,6 @@ def category_bar_chart():
     )
 
 
-
 # =====================================================
 # 14. CUSTOM CSS
 # =====================================================
@@ -500,172 +508,206 @@ st.markdown("""
 <style>
 
 /* =========================================
-   HIDE STAR, EDIT AND GITHUB ONLY
-========================================= */
-
-/* Hide Star buttons */
-button[aria-label*="star" i],
-button[title*="star" i],
-a[aria-label*="star" i],
-a[title*="star" i] {
-    display: none !important;
-}
-
-/* Hide Edit buttons */
-button[aria-label*="edit" i],
-button[title*="edit" i],
-a[aria-label*="edit" i],
-a[title*="edit" i] {
-    display: none !important;
-}
-
-/* Hide GitHub logo/link */
-a[href*="github.com"] {
-    display: none !important;
-}
-
-/* Keep Share visible */
-[data-testid="stToolbar"] button[title*="Share" i],
-[data-testid="stToolbar"] button[aria-label*="Share" i] {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-/* Hide GitHub only */
-a[href*="github.com"] {
-    display: none !important;
-}
-
-/* =========================================
-   HEADER - KEEP NAVBAR FUNCTIONAL
-========================================= */
-
-/* Do not hide the header or toolbar */
-header[data-testid="stHeader"] {
-    background: transparent !important;
-    box-shadow: none !important;
-}
-
-/* Keep toolbar visible */
-[data-testid="stToolbar"] {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-/* Hide only decorations */
-[data-testid="stDecoration"],
-[data-testid="stStatusWidget"] {
-    display: none !important;
-}
-
-/* =========================================
-   BOOKSHELF-STYLE NAVBAR ARROW
-========================================= */
-
-/* Collapsed sidebar arrow */
-[data-testid="stSidebarCollapsedControl"] {
-    position: fixed !important;
-    top: 50vh !important;
-    bottom: auto !important;
-    left: 0 !important;
-    transform: translateY(-50%) !important;
-
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    z-index: 999999 !important;
-}
-
-/* Expanded sidebar arrow */
-[data-testid="stSidebarCollapseButton"] {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-}
-
-/* Keep arrows white */
-[data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stSidebarCollapsedControl"] button svg,
-[data-testid="stSidebarCollapsedControl"] button svg path,
-[data-testid="stSidebarCollapseButton"] button,
-[data-testid="stSidebarCollapseButton"] button svg,
-[data-testid="stSidebarCollapseButton"] button svg path {
-    color: white !important;
-    fill: white !important;
-    stroke: white !important;
-    opacity: 1 !important;
-}
-
-/* Arrow hover effect */
-[data-testid="stSidebarCollapsedControl"] button:hover,
-[data-testid="stSidebarCollapseButton"] button:hover {
-    opacity: 1 !important;
-}
-
-/* =========================================
    MAIN BACKGROUND
 ========================================= */
 
 .stApp {
-    background: url("https://raw.githubusercontent.com/YC-910/book_system/refs/heads/Python/aquarius.png");
+
+    background: url(
+        "https://raw.githubusercontent.com/YC-910/book_system/refs/heads/Python/aquarius.png"
+    );
+
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     background-attachment: fixed;
 }
 
+
+/* =========================================
+   HIDE SIDEBAR
+========================================= */
+
+section[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"] {
+
+    display: none !important;
+
+}
+
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.main .block-container {
+
+    padding-top: 1rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+
+}
+
+
 /* =========================================
    MAIN TITLE
 ========================================= */
 
 .title {
+
     font-size: 42px;
     font-weight: bold;
     margin-bottom: 10px;
+
 }
+
 
 /* =========================================
    BOOK CARDS
 ========================================= */
 
 .book-card {
+
     background: white;
     padding: 18px;
     border-radius: 14px;
+
     box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+
     text-align: center;
     font-weight: 600;
+
     transition: 0.2s;
+
     min-height: 120px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     color: #000000;
     font-size: 16px;
+
     overflow-wrap: anywhere;
+
 }
+
 
 .book-card:hover {
+
     transform: scale(1.03);
     background: #f8f9fa;
+
 }
+
 
 /* =========================================
-   SIDEBAR
+   HORIZONTAL NAVIGATION
 ========================================= */
 
-section[data-testid="stSidebar"] {
-    background-color: #0f172a;
+div[data-testid="stRadio"] > label {
+
+    display: none !important;
+
 }
 
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span {
-    color: white;
+
+div[data-testid="stRadio"] div[role="radiogroup"] {
+
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+
+    justify-content: center !important;
+
+    gap: 10px !important;
+
+    width: 100% !important;
+
+    padding: 12px 0 !important;
+
+    border-bottom: 2px solid #dbeafe !important;
+
+}
+
+
+/* Hide radio circles */
+
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
+
+    display: none !important;
+
+}
+
+
+/* Navigation buttons */
+
+div[data-testid="stRadio"] div[role="radiogroup"] label {
+
+    background: white !important;
+
+    border: 1px solid #dbeafe !important;
+
+    border-radius: 10px !important;
+
+    padding: 10px 22px !important;
+
+    cursor: pointer !important;
+
+    transition: 0.2s ease !important;
+
+}
+
+
+/* Hover */
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:hover {
+
+    background: #eaf4ff !important;
+
+}
+
+
+/* Navigation text */
+
+div[data-testid="stRadio"] div[role="radiogroup"] label p {
+
+    color: #334155 !important;
+
+    font-weight: 600 !important;
+
+    margin: 0 !important;
+
+}
+
+
+/* Selected navigation */
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
+
+    background: #2563eb !important;
+
+    border-color: #2563eb !important;
+
+}
+
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
+
+    color: white !important;
+
+}
+
+
+/* =========================================
+   GENERAL TEXT
+========================================= */
+
+.stCaption,
+.stMarkdown p {
+
+    color: #ffffff !important;
+
 }
 
 </style>
@@ -682,60 +724,42 @@ if "delete_target" not in st.session_state:
 
 
 # =====================================================
-# 16. SIDEBAR NAVIGATION
+# 16. HORIZONTAL NAVIGATION
 # =====================================================
 
-st.sidebar.title("📚 我的书橱")
+st.markdown(
+    '<div class="title">📚 我的智能书橱</div>',
+    unsafe_allow_html=True
+)
 
-page = st.sidebar.radio(
+st.write(
+    "欢迎回来！这里是你的个人藏书管理中心。"
+)
+
+
+page = st.radio(
     "功能导航",
     [
-        "首页",
-        "我的藏书",
-        "添加书籍",
-        "数据分析",
-        "自动化管理",
-        "系统设置"
-    ]
+        "🏠 首页",
+        "📖 我的藏书",
+        "➕ 添加书籍",
+        "📊 数据分析",
+        "⚙️ 自动化管理",
+        "🔧 系统设置"
+    ],
+    horizontal=True,
+    label_visibility="collapsed"
 )
 
 
-# =====================================================
-# 17. SIDEBAR SEARCH
-# =====================================================
-
-search = st.sidebar.text_input(
-    "🔍 搜索书籍",
-    placeholder="请输入书名..."
-)
-
-st.sidebar.markdown("---")
-
-st.sidebar.metric(
-    "📚 书籍总数",
-    get_total_books()
-)
-
-st.sidebar.metric(
-    "📂 书籍类别",
-    len(categories)
-)
+st.markdown("---")
 
 
 # =====================================================
-# 18. DASHBOARD
+# 17. DASHBOARD
 # =====================================================
 
-if page == "首页":
-
-    st.markdown(
-        '<div class="title">📚 我的智能书橱</div>',
-        unsafe_allow_html=True
-    )
-
-    st.write(
-        "欢迎回来！这里是你的个人藏书管理中心。"
-    )
+if page == "🏠 首页":
 
     statistics = get_category_statistics()
 
@@ -797,16 +821,27 @@ if page == "首页":
 
 
 # =====================================================
-# 19. MY BOOKS
+# 18. MY BOOKS
 # =====================================================
 
-elif page == "我的藏书":
+elif page == "📖 我的藏书":
 
     st.title("📖 我的藏书")
 
     st.write(
         "浏览、搜索及管理你的个人藏书。"
     )
+
+    # SEARCH BAR
+
+    search = st.text_input(
+        "🔍 搜索书籍",
+        placeholder="请输入书名..."
+    )
+
+    st.markdown("---")
+
+    # CATEGORY TABS
 
     tabs = st.tabs(categories)
 
@@ -834,17 +869,19 @@ elif page == "我的藏书":
                 st.info("没有找到相关书籍。")
 
                 continue
-                
+
+            # DISPLAY BOOK CARDS
+
             for start in range(0, len(books), 5):
-            
+
                 current_books = books[start:start + 5]
-            
+
                 columns = st.columns(5)
-            
+
                 for i, book in enumerate(current_books):
-            
+
                     with columns[i]:
-            
+
                         st.markdown(
                             f"""
                             <div class="book-card">
@@ -853,16 +890,13 @@ elif page == "我的藏书":
                             """,
                             unsafe_allow_html=True
                         )
-            
-                # Add vertical spacing between rows
-                st.write("")
-                st.write("")
+
 
 # =====================================================
-# 20. ADD BOOKS
+# 19. ADD BOOKS
 # =====================================================
 
-elif page == "添加书籍":
+elif page == "➕ 添加书籍":
 
     st.title("➕ 添加新书籍")
 
@@ -940,10 +974,10 @@ elif page == "添加书籍":
 
 
 # =====================================================
-# 21. ANALYTICS
+# 20. ANALYTICS
 # =====================================================
 
-elif page == "数据分析":
+elif page == "📊 数据分析":
 
     st.title("📊 书橱数据分析")
 
@@ -995,10 +1029,10 @@ elif page == "数据分析":
 
 
 # =====================================================
-# 22. AUTOMATION
+# 21. AUTOMATION
 # =====================================================
 
-elif page == "自动化管理":
+elif page == "⚙️ 自动化管理":
 
     st.title("⚙️ 自动化管理")
 
@@ -1115,10 +1149,10 @@ elif page == "自动化管理":
 
 
 # =====================================================
-# 23. SETTINGS
+# 22. SETTINGS
 # =====================================================
 
-elif page == "系统设置":
+elif page == "🔧 系统设置":
 
     st.title("⚙️ 系统设置")
 
