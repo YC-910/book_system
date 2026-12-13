@@ -1,4 +1,3 @@
-
 # =====================================================
 # 📚 书橱记录系统
 # Book Library Management System
@@ -20,7 +19,7 @@ from google.oauth2.service_account import Credentials
 # =====================================================
 
 st.set_page_config(
-    page_title="📚 书橱记录系统",
+    page_title="书橱记录系统",
     page_icon="📚",
     layout="wide"
 )
