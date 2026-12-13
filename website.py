@@ -532,34 +532,40 @@ a[href*="github.com"] {
     opacity: 1 !important;
 }
 
+
 /* =========================================
-   HIDE HEADER DECORATIONS
-   KEEP SIDEBAR NAVIGATION WORKING
+   HEADER - KEEP NAVBAR FUNCTIONAL
 ========================================= */
 
-/* Hide toolbar and header decorations */
-[data-testid="stToolbar"],
-[data-testid="stDecoration"],
-[data-testid="stStatusWidget"] {
-    display: none !important;
-}
-
-/* Do not hide the entire header.
-   The sidebar navigation control may be inside it. */
+/* Do not hide the header or toolbar */
 header[data-testid="stHeader"] {
     background: transparent !important;
     box-shadow: none !important;
+}
+
+/* Keep toolbar visible */
+[data-testid="stToolbar"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Hide only decorations */
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"] {
+    display: none !important;
 }
 
 /* =========================================
    BOOKSHELF-STYLE NAVBAR ARROW
 ========================================= */
 
-/* Collapsed sidebar arrow: middle of screen */
+/* Collapsed sidebar arrow */
 [data-testid="stSidebarCollapsedControl"] {
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
+    pointer-events: auto !important;
 
     position: fixed !important;
     top: 50% !important;
@@ -569,23 +575,24 @@ header[data-testid="stHeader"] {
     z-index: 999999 !important;
 }
 
-/* Expanded sidebar collapse control */
+/* Expanded sidebar arrow */
 [data-testid="stSidebarCollapseButton"] {
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
+    pointer-events: auto !important;
 }
 
-/* Keep both arrows white */
+/* Keep arrows white */
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="stSidebarCollapsedControl"] button svg,
 [data-testid="stSidebarCollapsedControl"] button svg path,
 [data-testid="stSidebarCollapseButton"] button,
 [data-testid="stSidebarCollapseButton"] button svg,
 [data-testid="stSidebarCollapseButton"] button svg path {
-    color: #FFFFFF !important;
-    fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
+    color: white !important;
+    fill: white !important;
+    stroke: white !important;
     opacity: 1 !important;
 }
 
