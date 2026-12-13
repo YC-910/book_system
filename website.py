@@ -762,12 +762,7 @@ st.write(
 page = st.radio(
     "功能导航",
     [
-        "🏠 首页",
-        "📖 我的藏书",
-        "➕ 添加书籍",
-        "📊 数据分析",
-        "⚙️ 自动化管理",
-        "🔧 系统设置"
+        "📖 我的藏书"
     ],
     horizontal=True,
     label_visibility="collapsed"
@@ -775,72 +770,6 @@ page = st.radio(
 
 
 st.markdown("---")
-
-
-# =====================================================
-# 17. DASHBOARD
-# =====================================================
-
-if page == "🏠 首页":
-
-    statistics = get_category_statistics()
-
-    total_books = get_total_books()
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "📚 书籍总数",
-        total_books
-    )
-
-    col2.metric(
-        "📂 书籍类别",
-        len(categories)
-    )
-
-    if not statistics.empty:
-
-        most_category = statistics.sort_values(
-            "书籍数量",
-            ascending=False
-        ).iloc[0]["书籍类别"]
-
-    else:
-
-        most_category = "暂无数据"
-
-    col3.metric(
-        "🏆 藏书最多类别",
-        most_category
-    )
-
-    st.markdown("---")
-
-    left, right = st.columns(2)
-
-    with left:
-
-        st.plotly_chart(
-            category_pie_chart(),
-            use_container_width=True
-        )
-
-    with right:
-
-        st.plotly_chart(
-            category_bar_chart(),
-            use_container_width=True
-        )
-
-    st.subheader("📊 藏书类别统计")
-
-    st.dataframe(
-        statistics,
-        use_container_width=True,
-        hide_index=True
-    )
-
 
 # =====================================================
 # 18. MY BOOKS
