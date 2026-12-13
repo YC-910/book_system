@@ -625,20 +625,6 @@ section[data-testid="stSidebar"],
 }
 
 /* =========================================
-   SPACE BETWEEN BOOK ROWS
-========================================= */
-
-/* Add vertical spacing between rows */
-div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] {
-    margin-bottom: 22px !important;
-}
-
-/* Keep spacing between individual book cards */
-div[data-testid="stHorizontalBlock"] {
-    column-gap: 15px !important;
-}
-
-/* =========================================
    HORIZONTAL NAVIGATION
 ========================================= */
 
@@ -907,18 +893,20 @@ elif page == "📖 我的藏书":
 
                 continue
 
+
             # DISPLAY BOOK CARDS
-
+            
             for start in range(0, len(books), 5):
-
+            
                 current_books = books[start:start + 5]
-
-                columns = st.columns(5)
-
+            
+                # Create 5 columns for each row
+                columns = st.columns(5, gap="medium")
+            
                 for i, book in enumerate(current_books):
-
+            
                     with columns[i]:
-
+            
                         st.markdown(
                             f"""
                             <div class="book-card">
@@ -927,6 +915,15 @@ elif page == "📖 我的藏书":
                             """,
                             unsafe_allow_html=True
                         )
+            
+                # Add vertical gap between rows
+                if start + 5 < len(books):
+            
+                    st.markdown(
+                        '<div style="height: 25px;"></div>',
+                        unsafe_allow_html=True
+                    )
+
 
 
 # =====================================================
