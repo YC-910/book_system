@@ -1,10 +1,10 @@
+
 import streamlit as st
 import pandas as pd
 import gspread
 import plotly.express as px
 import os
 import json
-import time
 
 from datetime import datetime
 from collections import defaultdict
@@ -31,11 +31,6 @@ st.set_page_config(
 @st.cache_resource
 def connect_google_sheets():
 
-    import gspread
-    import streamlit as st
-
-    from google.oauth2.service_account import Credentials
-
     scope = [
         "https://www.googleapis.com/auth/spreadsheets",
         "https://www.googleapis.com/auth/drive"
@@ -47,7 +42,6 @@ def connect_google_sheets():
 
     service_account_info.pop("type", None)
 
-    # Fix escaped newline characters if present
     private_key = service_account_info["private_key"]
 
     service_account_info["private_key"] = (
@@ -66,6 +60,7 @@ def connect_google_sheets():
     )
 
     return spreadsheet.worksheet("纸质书")
+
 
 sheet = connect_google_sheets()
 
@@ -105,30 +100,27 @@ def load_data():
     data = sheet.get_all_values()
 
     if not data:
-
         return pd.DataFrame()
 
-    df = pd.DataFrame(data)
+    data_frame = pd.DataFrame(data)
 
-    df.columns = df.iloc[0]
+    data_frame.columns = data_frame.iloc[0]
 
-    df = df.iloc[1:].reset_index(drop=True)
+    data_frame = data_frame.iloc[1:].reset_index(drop=True)
 
-    df = df.replace(
+    data_frame = data_frame.replace(
         r"^\s*$",
         pd.NA,
         regex=True
     )
 
-    return df
+    return data_frame
 
 
 df = load_data()
 
 if df.empty:
-
-    st.error("No library data found.")
-
+    st.error("没有找到书籍数据。")
     st.stop()
 
 
@@ -231,9 +223,7 @@ def find_duplicate(book_name, threshold=85):
         if score > best_score:
 
             best_book = book
-
             best_category = category
-
             best_score = score
 
     if best_score >= threshold:
@@ -258,9 +248,7 @@ def search_books(keyword, category):
     books = df[category].dropna().tolist()
 
     exact_results = []
-
     contains_results = []
-
     fuzzy_results = []
 
     for book in books:
@@ -289,11 +277,9 @@ def search_books(keyword, category):
                 )
 
     if exact_results:
-
         return exact_results
 
     if contains_results:
-
         return contains_results
 
     fuzzy_results.sort(
@@ -316,8 +302,7 @@ def add_book(book_name, category):
     headers = sheet.row_values(1)
 
     if category not in headers:
-
-        raise ValueError("Invalid category.")
+        raise ValueError("无效的书籍类别。")
 
     col_index = headers.index(category) + 1
 
@@ -394,7 +379,6 @@ return Unknown.
     result = ask_ai(prompt).strip()
 
     if result not in categories:
-
         return None
 
     return result
@@ -415,26 +399,27 @@ def ask_library_ai(question):
         )
 
     prompt = f"""
-You are an intelligent personal library assistant.
+你是一位专业的个人图书馆 AI 智能助手。
 
-You help users understand and manage their book collection.
+你的任务是帮助用户了解、管理和分析个人藏书。
 
-CURRENT LIBRARY DATABASE:
+以下是用户目前的藏书数据库：
 
 {library}
 
-INSTRUCTIONS:
+回答规则：
 
-1. Answer using the provided library records.
-2. Never invent books.
-3. Recommend books from the existing collection.
-4. Explain when a requested book is unavailable.
-5. Provide useful and practical answers.
-6. Reply in the same language as the user.
-7. Use clear formatting.
-8. Do not claim to have modified Google Sheets.
+1. 必须根据提供的藏书记录回答。
+2. 不可以编造不存在的书籍。
+3. 推荐书籍时，优先从用户现有的藏书中选择。
+4. 如果用户想找的书籍不在收藏中，请明确告知。
+5. 提供实用、清晰且有帮助的回答。
+6. 所有回答必须使用简体中文。
+7. 使用清晰的标题、列表和段落。
+8. 不可以声称已经修改 Google Sheets。
+9. 如果用户提出的问题与书籍无关，也应尽量提供有帮助的回答。
 
-USER QUESTION:
+用户的问题：
 
 {question}
 """
@@ -457,26 +442,35 @@ def recommend_books(interest):
         )
 
     prompt = f"""
-You are a personal book recommendation assistant.
+你是一位专业的个人阅读顾问和书籍推荐助手。
 
-Here is the user's book collection:
+以下是用户目前收藏的书籍：
 
 {library}
 
-User interests:
+用户的兴趣：
 
 {interest}
 
-Recommend suitable books from the existing collection.
+请根据用户现有的藏书，推荐最适合阅读的书籍。
 
-For each recommendation, explain:
+每本推荐书籍必须包含：
 
-1. Book title
-2. Category
-3. Why it is suitable
-4. What the user may learn
+1. 书籍名称
+2. 所属类别
+3. 推荐理由
+4. 阅读后可以学到什么
+5. 对用户的实际帮助
 
-Do not invent books.
+重要规则：
+
+- 只可以推荐用户现有收藏的书籍。
+- 不可以编造书名或不存在的书籍。
+- 如果没有适合的书籍，请诚实告知。
+- 所有回答必须使用简体中文。
+- 使用清晰、容易阅读的格式。
+- 不要推荐数据库中不存在的书籍。
+
 """
 
     return ask_ai(prompt)
@@ -495,21 +489,23 @@ def analyse_library():
         statistics[category] = count_books(category)
 
     prompt = f"""
-You are a professional library data analyst.
+你是一位专业的图书馆数据分析师。
 
-Analyse the following library statistics:
+请分析以下藏书统计数据：
 
 {statistics}
 
-Provide:
+请提供：
 
-1. Overall collection analysis.
-2. Largest book category.
-3. Smallest book category.
-4. Category imbalance.
-5. Suggestions for improving the collection.
+1. 整体藏书分析。
+2. 藏书数量最多的类别。
+3. 藏书数量最少的类别。
+4. 各类别之间的数量差异。
+5. 改善藏书结构的建议。
 
-Use only the supplied statistics.
+只能使用提供的统计数据。
+
+请使用简体中文回答。
 """
 
     return ask_ai(prompt)
@@ -541,7 +537,7 @@ def category_chart():
         statistics,
         names="Category",
         values="Total Books",
-        title="Book Distribution by Category",
+        title="藏书类别分布",
         hole=0.4
     )
 
@@ -554,7 +550,7 @@ def category_bar_chart():
         statistics,
         x="Category",
         y="Total Books",
-        title="Books by Category",
+        title="各类别藏书数量",
         text="Total Books"
     )
 
@@ -584,15 +580,15 @@ def scan_duplicates():
 
                     duplicates.append({
 
-                        "Book": book,
+                        "书籍名称": book,
 
-                        "Similar Book": existing_book,
+                        "相似书籍": existing_book,
 
-                        "Category": category,
+                        "所属类别": category,
 
-                        "Existing Category": existing_category,
+                        "原有类别": existing_category,
 
-                        "Similarity": score
+                        "相似度": score
 
                     })
 
@@ -640,11 +636,11 @@ def generate_library_report():
 
     report = {
 
-        "Generated At": datetime.now().isoformat(),
+        "生成时间": datetime.now().isoformat(),
 
-        "Total Books": get_total_books(),
+        "书籍总数": get_total_books(),
 
-        "Category Statistics": statistics
+        "类别统计": statistics
 
     }
 
@@ -666,7 +662,6 @@ def generate_library_report():
         )
 
     return filename
-
 
 
 # =====================================================
@@ -730,20 +725,18 @@ section[data-testid="stSidebar"] {
 </style>
 """, unsafe_allow_html=True)
 
+
 # =====================================================
 # SESSION STATE
 # =====================================================
 
 if "messages" not in st.session_state:
-
     st.session_state.messages = []
 
 if "suggested_category" not in st.session_state:
-
     st.session_state.suggested_category = None
 
 if "delete_target" not in st.session_state:
-
     st.session_state.delete_target = None
 
 
@@ -751,23 +744,20 @@ if "delete_target" not in st.session_state:
 # SIDEBAR NAVIGATION
 # =====================================================
 
-st.sidebar.title("📚 Library Menu")
+st.sidebar.title("📚 我的书橱")
 
 page = st.sidebar.radio(
-
-    "Navigation",
-
+    "功能导航",
     [
-        "Dashboard",
-        "My Books",
-        "Add Books",
-        "AI Assistant",
-        "AI Recommendations",
-        "Analytics",
-        "Automation",
-        "Settings"
+        "首页",
+        "我的藏书",
+        "添加书籍",
+        "AI 智能助手",
+        "AI 书籍推荐",
+        "数据分析",
+        "自动化管理",
+        "系统设置"
     ]
-
 )
 
 
@@ -776,13 +766,13 @@ page = st.sidebar.radio(
 # =====================================================
 
 search = st.sidebar.text_input(
-    "🔍 Search book"
+    "🔍 搜索书籍"
 )
 
 st.sidebar.markdown("---")
 
 st.sidebar.metric(
-    "Total Books",
+    "书籍总数",
     get_total_books()
 )
 
@@ -791,10 +781,10 @@ st.sidebar.metric(
 # DASHBOARD
 # =====================================================
 
-if page == "Dashboard":
+if page == "首页":
 
     st.markdown(
-        '<div class="title">📚 Smart Library Dashboard</div>',
+        '<div class="title">📚 我的智能书橱</div>',
         unsafe_allow_html=True
     )
 
@@ -805,17 +795,17 @@ if page == "Dashboard":
     col1, col2, col3 = st.columns(3)
 
     col1.metric(
-        "Total Books",
+        "书籍总数",
         total_books
     )
 
     col2.metric(
-        "Categories",
+        "书籍类别",
         len(categories)
     )
 
     col3.metric(
-        "Largest Category",
+        "藏书最多的类别",
         statistics.sort_values(
             "Total Books",
             ascending=False
@@ -840,7 +830,7 @@ if page == "Dashboard":
             use_container_width=True
         )
 
-    st.subheader("📊 Category Statistics")
+    st.subheader("📊 藏书类别统计")
 
     st.dataframe(
         statistics,
@@ -853,9 +843,9 @@ if page == "Dashboard":
 # MY BOOKS
 # =====================================================
 
-elif page == "My Books":
+elif page == "我的藏书":
 
-    st.title("📖 My Book Collection")
+    st.title("📖 我的藏书")
 
     tabs = st.tabs(categories)
 
@@ -879,12 +869,12 @@ elif page == "My Books":
             )
 
             st.write(
-                f"📚 Total: {len(books)} books"
+                f"📚 共收藏 {len(books)} 本书"
             )
 
             if not books:
 
-                st.info("No books found.")
+                st.info("没有找到相关书籍。")
 
                 continue
 
@@ -903,12 +893,12 @@ elif page == "My Books":
                         unsafe_allow_html=True
                     )
 
-                    with st.popover("Manage Book"):
+                    with st.popover("管理书籍"):
 
                         st.write(book)
 
                         if st.button(
-                            "Delete Book",
+                            "删除书籍",
                             key=f"delete_{category}_{index}"
                         ):
 
@@ -922,26 +912,26 @@ elif page == "My Books":
         book, category = st.session_state.delete_target
 
         st.warning(
-            f"Are you sure you want to delete '{book}'?"
+            f"确定要删除《{book}》吗？"
         )
 
         col1, col2 = st.columns(2)
 
         with col1:
 
-            if st.button("Confirm Delete"):
+            if st.button("确认删除"):
 
                 if delete_book(book, category):
 
                     st.session_state.delete_target = None
 
-                    st.success("Book deleted successfully!")
+                    st.success("书籍删除成功！")
 
                     st.rerun()
 
         with col2:
 
-            if st.button("Cancel"):
+            if st.button("取消"):
 
                 st.session_state.delete_target = None
 
@@ -952,42 +942,50 @@ elif page == "My Books":
 # ADD BOOKS
 # =====================================================
 
-elif page == "Add Books":
+elif page == "添加书籍":
 
-    st.title("➕ Add New Book")
+    st.title("➕ 添加新书籍")
 
     new_book = st.text_input(
-        "Book Title"
+        "书籍名称"
     )
 
-    if st.button("🤖 AI Suggest Category"):
+    if st.button("🤖 AI 智能分类"):
 
         if not new_book.strip():
 
-            st.warning("Please enter a book title.")
+            st.warning("请输入书籍名称。")
 
         else:
 
-            with st.spinner("AI analysing book..."):
+            with st.spinner("AI 正在分析书籍..."):
 
-                suggestion = suggest_book_category(
-                    new_book
-                )
+                try:
 
-                st.session_state.suggested_category = (
-                    suggestion
-                )
-
-                if suggestion:
-
-                    st.success(
-                        f"AI Suggested Category: {suggestion}"
+                    suggestion = suggest_book_category(
+                        new_book
                     )
 
-                else:
+                    st.session_state.suggested_category = (
+                        suggestion
+                    )
 
-                    st.warning(
-                        "AI could not determine a suitable category."
+                    if suggestion:
+
+                        st.success(
+                            f"AI 推荐类别：{suggestion}"
+                        )
+
+                    else:
+
+                        st.warning(
+                            "AI 暂时无法确定合适的类别。"
+                        )
+
+                except Exception as error:
+
+                    st.error(
+                        f"AI 错误：{error}"
                     )
 
     default_category = st.session_state.suggested_category
@@ -997,16 +995,16 @@ elif page == "Add Books":
         default_category = categories[0]
 
     category = st.selectbox(
-        "Select Category",
+        "选择书籍类别",
         categories,
         index=categories.index(default_category)
     )
 
-    if st.button("Add Book"):
+    if st.button("添加书籍"):
 
         if not new_book.strip():
 
-            st.warning("Please enter a book title.")
+            st.warning("请输入书籍名称。")
 
         else:
 
@@ -1017,15 +1015,15 @@ elif page == "Add Books":
             if found_book:
 
                 st.error(
-                    f"Possible duplicate: {found_book}"
+                    f"发现可能重复的书籍：{found_book}"
                 )
 
                 st.write(
-                    f"Category: {found_cat}"
+                    f"所属类别：{found_cat}"
                 )
 
                 st.write(
-                    f"Similarity: {score:.1f}%"
+                    f"相似度：{score:.1f}%"
                 )
 
             else:
@@ -1040,7 +1038,7 @@ elif page == "Add Books":
                     st.session_state.suggested_category = None
 
                     st.success(
-                        "Book successfully added!"
+                        "书籍添加成功！"
                     )
 
                     st.rerun()
@@ -1048,7 +1046,7 @@ elif page == "Add Books":
                 except Exception as error:
 
                     st.error(
-                        f"Unable to add book: {error}"
+                        f"无法添加书籍：{error}"
                     )
 
 
@@ -1056,12 +1054,13 @@ elif page == "Add Books":
 # AI ASSISTANT
 # =====================================================
 
-elif page == "AI Assistant":
+elif page == "AI 智能助手":
 
-    st.title("🤖 AI Library Assistant")
+    st.title("🤖 AI 个人书橱助手")
 
     st.write(
-        "Ask anything about your personal book collection."
+        "你好！我是你的个人 AI 书橱助手。"
+        "你可以询问我有关藏书、书籍分类及阅读建议的问题。"
     )
 
     for message in st.session_state.messages:
@@ -1071,15 +1070,12 @@ elif page == "AI Assistant":
             st.markdown(message["content"])
 
     if question := st.chat_input(
-        "Ask your library assistant..."
+        "请输入你的问题..."
     ):
 
         st.session_state.messages.append({
-
             "role": "user",
-
             "content": question
-
         })
 
         with st.chat_message("user"):
@@ -1088,7 +1084,7 @@ elif page == "AI Assistant":
 
         with st.chat_message("assistant"):
 
-            with st.spinner("AI is thinking..."):
+            with st.spinner("AI 正在思考，请稍候..."):
 
                 try:
 
@@ -1097,17 +1093,14 @@ elif page == "AI Assistant":
                     st.markdown(answer)
 
                     st.session_state.messages.append({
-
                         "role": "assistant",
-
                         "content": answer
-
                     })
 
                 except Exception as error:
 
                     st.error(
-                        f"AI Error: {error}"
+                        f"AI 错误：{error}"
                     )
 
 
@@ -1115,31 +1108,31 @@ elif page == "AI Assistant":
 # AI RECOMMENDATIONS
 # =====================================================
 
-elif page == "AI Recommendations":
+elif page == "AI 书籍推荐":
 
-    st.title("💡 AI Book Recommendations")
+    st.title("💡 AI 智能书籍推荐")
 
-    interest = st.text_area(
-
-        "What would you like to learn?",
-
-        placeholder=(
-            "Example: I want to improve my business knowledge."
-        )
-
+    st.write(
+        "告诉我你感兴趣的领域，我会根据你的现有藏书，"
+        "为你推荐值得阅读的书籍。"
     )
 
-    if st.button("Generate Recommendations"):
+    interest = st.text_area(
+        "你想学习什么？",
+        placeholder="例如：我想提升商业知识、学习投资理财或改善个人成长。"
+    )
+
+    if st.button("✨ 生成书籍推荐"):
 
         if not interest.strip():
 
             st.warning(
-                "Please describe your interests."
+                "请先填写你感兴趣的领域。"
             )
 
         else:
 
-            with st.spinner("Finding suitable books..."):
+            with st.spinner("AI 正在为你寻找合适的书籍..."):
 
                 try:
 
@@ -1150,7 +1143,7 @@ elif page == "AI Recommendations":
                 except Exception as error:
 
                     st.error(
-                        f"AI Error: {error}"
+                        f"AI 错误：{error}"
                     )
 
 
@@ -1158,9 +1151,9 @@ elif page == "AI Recommendations":
 # ANALYTICS
 # =====================================================
 
-elif page == "Analytics":
+elif page == "数据分析":
 
-    st.title("📊 Library Analytics")
+    st.title("📊 书橱数据分析")
 
     statistics = get_category_statistics()
 
@@ -1174,7 +1167,7 @@ elif page == "Analytics":
         use_container_width=True
     )
 
-    st.subheader("Category Statistics")
+    st.subheader("藏书类别统计")
 
     st.dataframe(
         statistics,
@@ -1184,9 +1177,9 @@ elif page == "Analytics":
 
     st.markdown("---")
 
-    if st.button("🤖 Generate AI Analysis"):
+    if st.button("🤖 生成 AI 数据分析"):
 
-        with st.spinner("AI analysing your library..."):
+        with st.spinner("AI 正在分析你的书橱..."):
 
             try:
 
@@ -1197,7 +1190,7 @@ elif page == "Analytics":
             except Exception as error:
 
                 st.error(
-                    f"AI Error: {error}"
+                    f"AI 错误：{error}"
                 )
 
 
@@ -1205,32 +1198,32 @@ elif page == "Analytics":
 # AUTOMATION
 # =====================================================
 
-elif page == "Automation":
+elif page == "自动化管理":
 
-    st.title("⚙️ Library Automation")
+    st.title("⚙️ 书橱自动化管理")
 
     st.write(
-        "Manage automated library maintenance tasks."
+        "管理自动化书籍维护任务。"
     )
 
     # DUPLICATE DETECTION
 
-    st.subheader("🔍 Duplicate Detection")
+    st.subheader("🔍 重复书籍检测")
 
-    if st.button("Scan Duplicate Books"):
+    if st.button("扫描重复书籍"):
 
         duplicates = scan_duplicates()
 
         if duplicates.empty:
 
             st.success(
-                "No potential duplicates found."
+                "没有发现可能重复的书籍。"
             )
 
         else:
 
             st.warning(
-                "Potential duplicate books detected."
+                "发现可能重复的书籍！"
             )
 
             st.dataframe(
@@ -1243,56 +1236,46 @@ elif page == "Automation":
 
     # BACKUP
 
-    st.subheader("💾 Google Sheets Backup")
+    st.subheader("💾 Google Sheets 数据备份")
 
-    if st.button("Create Backup"):
+    if st.button("创建数据备份"):
 
         filename = backup_library()
 
         st.success(
-            "Backup successfully created!"
+            "数据备份创建成功！"
         )
 
         with open(filename, "rb") as file:
 
             st.download_button(
-
-                "Download Backup",
-
+                "下载备份文件",
                 file,
-
                 file_name=os.path.basename(filename),
-
                 mime="text/csv"
-
             )
 
     st.markdown("---")
 
     # REPORT
 
-    st.subheader("📄 Library Report")
+    st.subheader("📄 书橱数据报告")
 
-    if st.button("Generate Report"):
+    if st.button("生成书橱报告"):
 
         filename = generate_library_report()
 
         st.success(
-            "Library report generated!"
+            "书橱报告生成成功！"
         )
 
         with open(filename, "rb") as file:
 
             st.download_button(
-
-                "Download Report",
-
+                "下载报告",
                 file,
-
                 file_name="library_report.json",
-
                 mime="application/json"
-
             )
 
 
@@ -1300,31 +1283,37 @@ elif page == "Automation":
 # SETTINGS
 # =====================================================
 
-elif page == "Settings":
+elif page == "系统设置":
 
-    st.title("⚙️ System Settings")
+    st.title("⚙️ 系统设置")
 
-    st.subheader("AI Configuration")
+    st.subheader("AI 系统配置")
 
-    st.write("AI Provider: OpenAI")
+    st.write("AI 服务提供商：OpenAI")
 
-    st.write("Database: Google Sheets")
+    st.write("数据库：Google Sheets")
 
-    st.write("Duplicate Detection: RapidFuzz")
+    st.write("重复书籍检测：RapidFuzz")
 
-    st.write("Frontend: Streamlit")
+    st.write("前端框架：Streamlit")
 
     st.markdown("---")
 
-    if st.button("Clear AI Conversation"):
+    st.subheader("对话管理")
+
+    if st.button("清除 AI 对话记录"):
 
         st.session_state.messages = []
 
         st.success(
-            "Conversation cleared."
+            "AI 对话记录已清除。"
         )
 
-    if st.button("Refresh Library Data"):
+    st.markdown("---")
+
+    st.subheader("数据管理")
+
+    if st.button("刷新书橱数据"):
 
         st.cache_data.clear()
 
