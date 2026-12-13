@@ -522,6 +522,26 @@ header[data-testid="stHeader"] {
     background: transparent !important;
 }
 
+/* Navbar arrow always white */
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stSidebarCollapsedControl"] button svg path {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+/* Keep arrow white when hovering */
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover svg,
+[data-testid="stSidebarCollapsedControl"] button:hover svg path {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
 /* Main background */
 
 .stApp {
