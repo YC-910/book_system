@@ -508,36 +508,31 @@ st.markdown("""
 <style>
 
 /* =========================================
-   MAIN BACKGROUND
+   HIDE ENTIRE STREAMLIT HEADER
 ========================================= */
+
+header[data-testid="stHeader"] {
+    display: none !important;
+    height: 0 !important;
+    visibility: hidden !important;
+}
+
+div[data-testid="stToolbar"] {
+    display: none !important;
+}
+
+div[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+.stAppHeader {
+    display: none !important;
+}
+
 
 /* =========================================
-   HIDE STREAMLIT HEADER ICONS
-   Star / GitHub / Edit
+   MAIN BACKGROUND
 ========================================= */
-
-/* Hide Star */
-a[aria-label*="star" i],
-button[aria-label*="star" i],
-a[title*="star" i],
-button[title*="star" i] {
-    display: none !important;
-}
-
-/* Hide GitHub */
-a[href*="github.com"],
-a[aria-label*="github" i],
-button[aria-label*="github" i] {
-    display: none !important;
-}
-
-/* Hide Edit */
-a[aria-label*="edit" i],
-button[aria-label*="edit" i],
-a[title*="edit" i],
-button[title*="edit" i] {
-    display: none !important;
-}
 
 .stApp {
 
@@ -549,6 +544,7 @@ button[title*="edit" i] {
     background-position: center;
     background-repeat: no-repeat;
     background-attachment: fixed;
+
 }
 
 
@@ -570,7 +566,7 @@ section[data-testid="stSidebar"],
 
 .main .block-container {
 
-    padding-top: 1rem;
+    padding-top: 1rem !important;
     padding-left: 2rem;
     padding-right: 2rem;
 
