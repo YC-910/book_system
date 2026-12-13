@@ -672,6 +672,13 @@ def generate_library_report():
 # CUSTOM CSS
 # =====================================================
 
+import base64
+
+with open("aquarius.png", "rb") as image_file:
+    encoded_image = base64.b64encode(
+        image_file.read()
+    ).decode()
+
 st.markdown("""
 <style>
 
