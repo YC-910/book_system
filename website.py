@@ -491,6 +491,7 @@ def category_bar_chart():
     )
 
 
+
 # =====================================================
 # 14. CUSTOM CSS
 # =====================================================
@@ -532,37 +533,65 @@ a[href*="github.com"] {
 }
 
 /* =========================================
-   HIDE HEADER BUT KEEP NAVBAR ARROW
+   HIDE HEADER DECORATIONS
+   KEEP SIDEBAR NAVIGATION WORKING
 ========================================= */
 
-/* Keep collapsed sidebar control visible */
+/* Hide toolbar and header decorations */
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"] {
+    display: none !important;
+}
+
+/* Do not hide the entire header.
+   The sidebar navigation control may be inside it. */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* =========================================
+   BOOKSHELF-STYLE NAVBAR ARROW
+========================================= */
+
+/* Collapsed sidebar arrow: middle of screen */
 [data-testid="stSidebarCollapsedControl"] {
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
+
     position: fixed !important;
-    top: 0.5rem !important;
-    left: 0.5rem !important;
+    top: 50% !important;
+    left: 0 !important;
+    transform: translateY(-50%) !important;
+
     z-index: 999999 !important;
 }
 
-/* Keep navbar arrow white */
-[data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stSidebarCollapsedControl"] button svg,
-[data-testid="stSidebarCollapsedControl"] button svg path {
-    color: white !important;
-    fill: white !important;
-    stroke: white !important;
+/* Expanded sidebar collapse control */
+[data-testid="stSidebarCollapseButton"] {
+    display: flex !important;
+    visibility: visible !important;
     opacity: 1 !important;
 }
 
-/* Keep arrow white when hovering */
+/* Keep both arrows white */
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stSidebarCollapsedControl"] button svg path,
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stSidebarCollapseButton"] button svg path {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+/* Arrow hover effect */
 [data-testid="stSidebarCollapsedControl"] button:hover,
-[data-testid="stSidebarCollapsedControl"] button:hover svg,
-[data-testid="stSidebarCollapsedControl"] button:hover svg path {
-    color: white !important;
-    fill: white !important;
-    stroke: white !important;
+[data-testid="stSidebarCollapseButton"] button:hover {
     opacity: 1 !important;
 }
 
@@ -630,6 +659,7 @@ section[data-testid="stSidebar"] span {
 
 </style>
 """, unsafe_allow_html=True)
+
 
 # =====================================================
 # 15. SESSION STATE
