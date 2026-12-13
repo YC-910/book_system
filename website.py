@@ -288,7 +288,7 @@ section[data-testid="stSidebar"],
 
 .book-card {
 
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.8);
 
     padding: 18px;
     border-radius: 14px;
