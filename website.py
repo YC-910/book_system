@@ -724,11 +724,7 @@ elif page == "我的藏书":
                 books = df[category].dropna().tolist()
 
             st.subheader(
-                f"📂 {category}"
-            )
-
-            st.caption(
-                f"共收藏 {len(books)} 本书"
+                f"📂 {category} {len(books)} 本书"
             )
 
             if not books:
