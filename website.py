@@ -498,6 +498,27 @@ def category_bar_chart():
 st.markdown("""
 <style>
 
+/* Hide only the top-right toolbar actions */
+
+[data-testid="stToolbar"] button[title="Share"],
+[data-testid="stToolbar"] button[title="Star"],
+[data-testid="stToolbar"] button[title="Edit"],
+[data-testid="stToolbar"] a {
+    display: none !important;
+}
+
+/* Keep Streamlit header visible */
+
+header[data-testid="stHeader"] {
+    visibility: visible !important;
+    background: transparent !important;
+}
+
+/* Hide Deploy button only */
+
+[data-testid="stAppDeployButton"] {
+    display: none !important;
+}
 
 /* Main background */
 
