@@ -532,18 +532,39 @@ a[href*="github.com"] {
 }
 
 /* =========================================
-   KEEP NAVBAR ARROW VISIBLE AND WHITE
+   HIDE HEADER BUT KEEP NAVBAR ARROW
 ========================================= */
 
+/* Hide Streamlit header */
+header[data-testid="stHeader"] {
+    display: none !important;
+}
+
+/* Keep collapsed sidebar control visible */
 [data-testid="stSidebarCollapsedControl"] {
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
+    position: fixed !important;
+    top: 0.5rem !important;
+    left: 0.5rem !important;
+    z-index: 999999 !important;
 }
 
+/* Keep navbar arrow white */
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="stSidebarCollapsedControl"] button svg,
 [data-testid="stSidebarCollapsedControl"] button svg path {
+    color: white !important;
+    fill: white !important;
+    stroke: white !important;
+    opacity: 1 !important;
+}
+
+/* Keep arrow white when hovering */
+[data-testid="stSidebarCollapsedControl"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover svg,
+[data-testid="stSidebarCollapsedControl"] button:hover svg path {
     color: white !important;
     fill: white !important;
     stroke: white !important;
