@@ -572,10 +572,11 @@ header[data-testid="stHeader"] {
     pointer-events: auto !important;
 
     position: fixed !important;
-    top: 65% !important;
+    top: 70vh !important;
+    bottom: auto !important;
     left: 0 !important;
-    transform: translateY(-50%) !important;
 
+    transform: translateY(-50%) !important;
     z-index: 999999 !important;
 }
 
