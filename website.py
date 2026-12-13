@@ -497,27 +497,29 @@ def category_bar_chart():
 
 st.markdown("""
 <style>
+/* Hide Share, Star, Edit and GitHub buttons */
 
-/* Hide only the top-right toolbar actions */
+/* Hide toolbar action buttons */
+[data-testid="stToolbar"] button {
+    display: none !important;
+}
 
-[data-testid="stToolbar"] button[title="Share"],
-[data-testid="stToolbar"] button[title="Star"],
-[data-testid="stToolbar"] button[title="Edit"],
+/* Hide GitHub links */
 [data-testid="stToolbar"] a {
     display: none !important;
 }
 
-/* Keep Streamlit header visible */
+/* Keep the sidebar navigation arrow visible */
+[data-testid="stSidebarCollapsedControl"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
 
+/* Keep the header visible */
 header[data-testid="stHeader"] {
     visibility: visible !important;
     background: transparent !important;
-}
-
-/* Hide Deploy button only */
-
-[data-testid="stAppDeployButton"] {
-    display: none !important;
 }
 
 /* Main background */
