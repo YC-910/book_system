@@ -566,17 +566,16 @@ header[data-testid="stHeader"] {
 
 /* Collapsed sidebar arrow */
 [data-testid="stSidebarCollapsedControl"] {
+    position: fixed !important;
+    top: 50vh !important;
+    bottom: auto !important;
+    left: 0 !important;
+    transform: translateY(-50%) !important;
+
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
     pointer-events: auto !important;
-
-    position: fixed !important;
-    top: 70vh !important;
-    bottom: auto !important;
-    left: 0 !important;
-
-    transform: translateY(-50%) !important;
     z-index: 999999 !important;
 }
 
