@@ -497,6 +497,41 @@ def category_bar_chart():
 
 st.markdown("""
 <style>
+
+/* Hide Star, Edit and GitHub only */
+
+/* Hide Star and Edit buttons */
+[data-testid="stToolbar"] button[title*="Star"],
+[data-testid="stToolbar"] button[aria-label*="Star"],
+[data-testid="stToolbar"] button[title*="Edit"],
+[data-testid="stToolbar"] button[aria-label*="Edit"] {
+    display: none !important;
+}
+
+/* Hide GitHub logo/link */
+[data-testid="stToolbar"] a[href*="github.com"] {
+    display: none !important;
+}
+
+/* Keep Share visible */
+[data-testid="stToolbar"] button[title*="Share"],
+[data-testid="stToolbar"] button[aria-label*="Share"] {
+    display: flex !important;
+}
+
+/* Keep Navbar arrow visible and white */
+[data-testid="stSidebarCollapsedControl"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stSidebarCollapsedControl"] button svg {
+    color: white !important;
+    fill: white !important;
+    stroke: white !important;
+}
+
 /* Main background */
 
 .stApp {
