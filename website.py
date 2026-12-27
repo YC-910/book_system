@@ -370,9 +370,9 @@ total_books = sum(
 # =====================================================
 
 main_tabs = st.tabs([
-    "📚 Overall Books",
-    "🔍 Book Finder",
-    "➕ Add Books"
+    "📚 总数本",
+    "🔍 寻找书本",
+    "➕ 添加书本"
 ])
 
 
