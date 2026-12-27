@@ -443,12 +443,6 @@ with main_tabs[0]:
                         unsafe_allow_html=True
                     )
 
-
-# =====================================================
-# SECTION 2: BOOK FINDER
-# =====================================================
-
-
 # =====================================================
 # SECTION 2: BOOK FINDER
 # =====================================================
@@ -493,13 +487,13 @@ with main_tabs[1]:
             for start in range(0, len(all_results), 5):
 
                 current_books = all_results[start:start + 5]
-
+            
                 columns = st.columns(5, gap="medium")
-
+            
                 for i, book in enumerate(current_books):
-
+            
                     with columns[i]:
-
+            
                         st.markdown(
                             f"""
                             <div class="book-card">
@@ -508,7 +502,13 @@ with main_tabs[1]:
                             """,
                             unsafe_allow_html=True
                         )
-
+            
+                # SMALL GAP BETWEEN ROWS
+                if start + 5 < len(all_results):
+                    st.markdown(
+                        '<div style="height: 12px;"></div>',
+                        unsafe_allow_html=True
+                    )
         else:
 
             st.warning(
