@@ -364,6 +364,7 @@ total_books = sum(
     for category in categories
 )
 
+
 # =====================================================
 # 10. MAIN SECTIONS
 # =====================================================
@@ -383,53 +384,59 @@ with main_tabs[0]:
 
     st.subheader("📚 我的藏书总览")
 
-    st.markdown(
-        f"""
-        <div style="
-            background: rgba(255,255,255,0.85);
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
-        ">
-            <div style="font-size: 20px; color: #555;">
-                Total Books
-            </div>
-
-            <div style="
-                font-size: 60px;
-                font-weight: bold;
-                color: #222;
-            ">
-                {total_books:,}
-            </div>
-
-            <div style="font-size: 16px; color: #555;">
-                本藏书
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True
+    st.metric(
+        label="Total Books / 藏书总数",
+        value=f"{total_books:,} 本"
     )
 
-    st.write("")
+    st.markdown("---")
 
-    # Book count by category
+    for category in categories:
 
-    st.subheader("📂 Books by Category")
+        books = (
+            df[category]
+            .dropna()
+            .astype(str)
+            .str.strip()
+            .tolist()
+        )
 
-    count_columns = st.columns(4)
+        st.subheader(
+            f"📂 {category} ({len(books)} 本)"
+        )
 
-    for index, category in enumerate(categories):
+        if not books:
 
-        count = df[category].dropna().astype(str).str.strip().ne("").sum()
+            st.info("这个类别暂时没有书籍。")
+            continue
 
-        with count_columns[index % 4]:
+        for start in range(0, len(books), 5):
 
-            st.metric(
-                label=category,
-                value=f"{count:,} 本"
-            )
+            current_books = books[start:start + 5]
+
+            columns = st.columns(5, gap="medium")
+
+            for i, book in enumerate(current_books):
+
+                with columns[i]:
+
+                    st.markdown(
+                        f"""
+                        <div class="book-card">
+                            📖 {book}
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
+            if start + 5 < len(books):
+
+                st.markdown(
+                    '<div style="height: 25px;"></div>',
+                    unsafe_allow_html=True
+                )
+
+        st.markdown("---")
 
 
 # =====================================================
@@ -438,72 +445,64 @@ with main_tabs[0]:
 
 with main_tabs[1]:
 
-    st.subheader("🔍 搜索你的藏书")
+    st.subheader("🔍 Book Finder")
 
     search = st.text_input(
-        "🔍 搜索书籍",
-        placeholder="请输入书名..."
+        "请输入关键词搜索书籍",
+        placeholder="请输入书名或关键词..."
     )
 
-    st.markdown("---")
+    if search.strip():
 
-    tabs = st.tabs(categories)
+        st.markdown("---")
 
-    for index, category in enumerate(categories):
+        total_results = 0
 
-        with tabs[index]:
+        for category in categories:
 
-            if search.strip():
-
-                books = search_books(
-                    search,
-                    category
-                )
-
-            else:
-
-                books = df[category].dropna().tolist()
-
-            st.subheader(
-                f"📂 {category} {len(books)} 本书"
+            books = search_books(
+                search,
+                category
             )
 
-            if not books:
+            if books:
 
-                st.info("没有找到相关书籍。")
+                total_results += len(books)
 
-                continue
-
-            # Display book cards
-
-            for start in range(0, len(books), 5):
-
-                current_books = books[start:start + 5]
-
-                columns = st.columns(
-                    5,
-                    gap="medium"
+                st.subheader(
+                    f"📂 {category} ({len(books)} 本)"
                 )
 
-                for i, book in enumerate(current_books):
+                for start in range(0, len(books), 5):
 
-                    with columns[i]:
+                    current_books = books[start:start + 5]
 
-                        st.markdown(
-                            f"""
-                            <div class="book-card">
-                                📖 {book}
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
+                    columns = st.columns(5, gap="medium")
 
-                if start + 5 < len(books):
+                    for i, book in enumerate(current_books):
 
-                    st.markdown(
-                        '<div style="height: 25px;"></div>',
-                        unsafe_allow_html=True
-                    )
+                        with columns[i]:
+
+                            st.markdown(
+                                f"""
+                                <div class="book-card">
+                                    📖 {book}
+                                </div>
+                                """,
+                                unsafe_allow_html=True
+                            )
+
+        if total_results == 0:
+
+            st.warning(
+                f"找不到与「{search}」相关的书籍。"
+            )
+
+        else:
+
+            st.success(
+                f"找到 {total_results} 本相关书籍。"
+            )
 
 
 # =====================================================
@@ -556,11 +555,13 @@ with main_tabs[2]:
 
                 else:
 
-                    # Find the next empty row in Google Sheets
+                    column_index = (
+                        categories.index(selected_category) + 1
+                    )
 
-                    column_index = categories.index(selected_category) + 1
-
-                    column_values = sheet.col_values(column_index)
+                    column_values = sheet.col_values(
+                        column_index
+                    )
 
                     next_row = len(column_values) + 1
 
@@ -569,8 +570,6 @@ with main_tabs[2]:
                         column_index,
                         new_book
                     )
-
-                    # Clear cached data
 
                     load_data.clear()
 
