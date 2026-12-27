@@ -391,52 +391,57 @@ with main_tabs[0]:
 
     st.markdown("---")
 
-    for category in categories:
+    # HORIZONTAL CATEGORY TABS
 
-        books = (
-            df[category]
-            .dropna()
-            .astype(str)
-            .str.strip()
-            .tolist()
-        )
+    category_tabs = st.tabs([
+        f"📂 {category} ({df[category].dropna().astype(str).str.strip().ne('').sum()})"
+        for category in categories
+    ])
 
-        st.subheader(
-            f"📂 {category} ({len(books)} 本)"
-        )
+    for index, category in enumerate(categories):
 
-        if not books:
+        with category_tabs[index]:
 
-            st.info("这个类别暂时没有书籍。")
-            continue
+            books = (
+                df[category]
+                .dropna()
+                .astype(str)
+                .str.strip()
+                .tolist()
+            )
 
-        for start in range(0, len(books), 5):
+            if not books:
 
-            current_books = books[start:start + 5]
+                st.info("这个类别暂时没有书籍。")
+                continue
 
-            columns = st.columns(5, gap="medium")
+            # DISPLAY BOOK CARDS
 
-            for i, book in enumerate(current_books):
+            for start in range(0, len(books), 5):
 
-                with columns[i]:
+                current_books = books[start:start + 5]
+
+                columns = st.columns(5, gap="medium")
+
+                for i, book in enumerate(current_books):
+
+                    with columns[i]:
+
+                        st.markdown(
+                            f"""
+                            <div class="book-card">
+                                📖 {book}
+                            </div>
+                            """,
+                            unsafe_allow_html=True
+                        )
+
+                if start + 5 < len(books):
 
                     st.markdown(
-                        f"""
-                        <div class="book-card">
-                            📖 {book}
-                        </div>
-                        """,
+                        '<div style="height: 25px;"></div>',
                         unsafe_allow_html=True
                     )
-
-            if start + 5 < len(books):
-
-                st.markdown(
-                    '<div style="height: 25px;"></div>',
-                    unsafe_allow_html=True
-                )
-
-        st.markdown("---")
 
 
 # =====================================================
