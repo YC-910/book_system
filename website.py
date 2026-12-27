@@ -142,57 +142,49 @@ def normalize(text):
     )
 
 
+
 def search_books(keyword, category):
 
     key = normalize(keyword)
 
-    books = df[category].dropna().tolist()
+    if not key:
+        return []
 
-    exact_results = []
-    contains_results = []
-    fuzzy_results = []
+    books = (
+        df[category]
+        .dropna()
+        .astype(str)
+        .str.strip()
+        .tolist()
+    )
+
+    results = []
 
     for book in books:
 
         book_key = normalize(book)
 
-        if book_key == key:
+        # Calculate similarity using multiple matching methods
+        score = max(
+            fuzz.ratio(key, book_key),
+            fuzz.partial_ratio(key, book_key),
+            fuzz.token_set_ratio(key, book_key),
+            fuzz.WRatio(key, book_key)
+        )
 
-            exact_results.append(book)
+        # Accept exact, partial and similar matches
+        if score >= 60:
 
-        elif key in book_key:
+            results.append((book, score))
 
-            contains_results.append(book)
-
-        else:
-
-            score = fuzz.ratio(
-                key,
-                book_key
-            )
-
-            if score >= 70:
-
-                fuzzy_results.append(
-                    (book, score)
-                )
-
-    if exact_results:
-
-        return exact_results
-
-    if contains_results:
-
-        return contains_results
-
-    fuzzy_results.sort(
+    # Sort by highest matching score
+    results.sort(
         key=lambda item: item[1],
         reverse=True
     )
 
     return [
-        book
-        for book, score in fuzzy_results[:10]
+        book for book, score in results
     ]
 
 
