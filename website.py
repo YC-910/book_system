@@ -347,101 +347,238 @@ div[data-testid="stTabs"] button {
 </style>
 """, unsafe_allow_html=True)
 
+
 # =====================================================
-# 8. MY BOOKS
+# 8. MAIN TITLE
 # =====================================================
 
 st.title("📖 我的藏书")
 
-st.write(
-    "浏览及搜索你的个人藏书。"
+
+# =====================================================
+# 9. TOTAL BOOK COUNT
+# =====================================================
+
+total_books = sum(
+    df[category].dropna().astype(str).str.strip().ne("").sum()
+    for category in categories
 )
 
-
 # =====================================================
-# 9. SEARCH BAR
+# 10. MAIN SECTIONS
 # =====================================================
 
-search = st.text_input(
-    "🔍 搜索书籍",
-    placeholder="请输入书名..."
-)
-
-st.markdown("---")
+main_tabs = st.tabs([
+    "📚 Overall Books",
+    "🔍 Book Finder",
+    "➕ Add Books"
+])
 
 
 # =====================================================
-# 10. CATEGORY TABS
+# SECTION 1: OVERALL BOOKS
 # =====================================================
 
-tabs = st.tabs(categories)
+with main_tabs[0]:
 
+    st.subheader("📚 我的藏书总览")
 
-for index, category in enumerate(categories):
+    st.markdown(
+        f"""
+        <div style="
+            background: rgba(255,255,255,0.85);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+        ">
+            <div style="font-size: 20px; color: #555;">
+                Total Books
+            </div>
 
-    with tabs[index]:
+            <div style="
+                font-size: 60px;
+                font-weight: bold;
+                color: #222;
+            ">
+                {total_books:,}
+            </div>
 
-        if search.strip():
+            <div style="font-size: 16px; color: #555;">
+                本藏书
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
-            books = search_books(
-                search,
-                category
+    st.write("")
+
+    # Book count by category
+
+    st.subheader("📂 Books by Category")
+
+    count_columns = st.columns(4)
+
+    for index, category in enumerate(categories):
+
+        count = df[category].dropna().astype(str).str.strip().ne("").sum()
+
+        with count_columns[index % 4]:
+
+            st.metric(
+                label=category,
+                value=f"{count:,} 本"
             )
 
-        else:
 
-            books = df[category].dropna().tolist()
+# =====================================================
+# SECTION 2: BOOK FINDER
+# =====================================================
 
+with main_tabs[1]:
 
-        st.subheader(
-            f"📂 {category} {len(books)} 本书"
-        )
+    st.subheader("🔍 搜索你的藏书")
 
+    search = st.text_input(
+        "🔍 搜索书籍",
+        placeholder="请输入书名..."
+    )
 
-        if not books:
+    st.markdown("---")
 
-            st.info("没有找到相关书籍。")
+    tabs = st.tabs(categories)
 
-            continue
+    for index, category in enumerate(categories):
 
+        with tabs[index]:
 
-        # =============================================
-        # DISPLAY BOOK CARDS
-        # =============================================
+            if search.strip():
 
-        for start in range(0, len(books), 5):
+                books = search_books(
+                    search,
+                    category
+                )
 
-            current_books = books[start:start + 5]
+            else:
 
-            columns = st.columns(
-                5,
-                gap="medium"
+                books = df[category].dropna().tolist()
+
+            st.subheader(
+                f"📂 {category} {len(books)} 本书"
             )
 
-            for i, book in enumerate(current_books):
+            if not books:
 
-                with columns[i]:
+                st.info("没有找到相关书籍。")
+
+                continue
+
+            # Display book cards
+
+            for start in range(0, len(books), 5):
+
+                current_books = books[start:start + 5]
+
+                columns = st.columns(
+                    5,
+                    gap="medium"
+                )
+
+                for i, book in enumerate(current_books):
+
+                    with columns[i]:
+
+                        st.markdown(
+                            f"""
+                            <div class="book-card">
+                                📖 {book}
+                            </div>
+                            """,
+                            unsafe_allow_html=True
+                        )
+
+                if start + 5 < len(books):
 
                     st.markdown(
-                        f"""
-                        <div class="book-card">
-                            📖 {book}
-                        </div>
-                        """,
+                        '<div style="height: 25px;"></div>',
                         unsafe_allow_html=True
                     )
 
 
-            # =========================================
-            # GAP BETWEEN ROWS
-            # =========================================
+# =====================================================
+# SECTION 3: ADD BOOKS
+# =====================================================
 
-            if start + 5 < len(books):
+with main_tabs[2]:
 
-                st.markdown(
-                    '<div style="height: 25px;"></div>',
-                    unsafe_allow_html=True
+    st.subheader("➕ 添加新书")
+
+    st.write("选择书籍类别并输入书名。")
+
+    with st.form("add_book_form"):
+
+        selected_category = st.selectbox(
+            "选择书籍类别",
+            categories
+        )
+
+        new_book = st.text_input(
+            "书名",
+            placeholder="请输入书名..."
+        )
+
+        submitted = st.form_submit_button(
+            "➕ 添加书籍"
+        )
+
+        if submitted:
+
+            new_book = new_book.strip()
+
+            if not new_book:
+
+                st.warning("请输入书名。")
+
+            else:
+
+                existing_books = (
+                    df[selected_category]
+                    .dropna()
+                    .astype(str)
+                    .str.strip()
+                    .tolist()
                 )
+
+                if new_book in existing_books:
+
+                    st.warning("这本书已经存在！")
+
+                else:
+
+                    # Find the next empty row in Google Sheets
+
+                    column_index = categories.index(selected_category) + 1
+
+                    column_values = sheet.col_values(column_index)
+
+                    next_row = len(column_values) + 1
+
+                    sheet.update_cell(
+                        next_row,
+                        column_index,
+                        new_book
+                    )
+
+                    # Clear cached data
+
+                    load_data.clear()
+
+                    st.success(
+                        f"成功添加《{new_book}》到 {selected_category}！"
+                    )
+
+                    st.rerun()
 
 
 # =====================================================
