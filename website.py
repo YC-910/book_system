@@ -448,6 +448,11 @@ with main_tabs[0]:
 # SECTION 2: BOOK FINDER
 # =====================================================
 
+
+# =====================================================
+# SECTION 2: BOOK FINDER
+# =====================================================
+
 with main_tabs[1]:
 
     st.subheader("🔍 Book Finder")
@@ -461,8 +466,9 @@ with main_tabs[1]:
 
         st.markdown("---")
 
-        total_results = 0
+        all_results = []
 
+        # SEARCH ACROSS ALL CATEGORIES
         for category in categories:
 
             books = search_books(
@@ -470,45 +476,44 @@ with main_tabs[1]:
                 category
             )
 
-            if books:
+            all_results.extend(books)
 
-                total_results += len(books)
+        # REMOVE DUPLICATE RESULTS
+        all_results = list(dict.fromkeys(all_results))
 
-                st.subheader(
-                    f"📂 {category} ({len(books)} 本)"
-                )
+        total_results = len(all_results)
 
-                for start in range(0, len(books), 5):
-
-                    current_books = books[start:start + 5]
-
-                    columns = st.columns(5, gap="medium")
-
-                    for i, book in enumerate(current_books):
-
-                        with columns[i]:
-
-                            st.markdown(
-                                f"""
-                                <div class="book-card">
-                                    📖 {book}
-                                </div>
-                                """,
-                                unsafe_allow_html=True
-                            )
-
-        if total_results == 0:
-
-            st.warning(
-                f"找不到与「{search}」相关的书籍。"
-            )
-
-        else:
+        if total_results > 0:
 
             st.success(
                 f"找到 {total_results} 本相关书籍。"
             )
 
+            # DISPLAY ALL RESULTS TOGETHER
+            for start in range(0, len(all_results), 5):
+
+                current_books = all_results[start:start + 5]
+
+                columns = st.columns(5, gap="medium")
+
+                for i, book in enumerate(current_books):
+
+                    with columns[i]:
+
+                        st.markdown(
+                            f"""
+                            <div class="book-card">
+                                📖 {book}
+                            </div>
+                            """,
+                            unsafe_allow_html=True
+                        )
+
+        else:
+
+            st.warning(
+                f"找不到与「{search}」相关的书籍。"
+            )
 
 # =====================================================
 # SECTION 3: ADD BOOKS
