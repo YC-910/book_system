@@ -128,19 +128,18 @@ if not categories:
     st.stop()
 
 
+
 # =====================================================
 # 5. SEARCH FUNCTION
 # =====================================================
 
 def normalize(text):
-
     return (
         str(text)
         .strip()
         .lower()
         .replace(" ", "")
     )
-
 
 
 def search_books(keyword, category):
@@ -158,35 +157,43 @@ def search_books(keyword, category):
         .tolist()
     )
 
-    results = []
+    exact_matches = []
+    fuzzy_matches = []
 
     for book in books:
 
         book_key = normalize(book)
 
-        # Calculate similarity using multiple matching methods
-        score = max(
-            fuzz.ratio(key, book_key),
-            fuzz.partial_ratio(key, book_key),
-            fuzz.token_set_ratio(key, book_key),
-            fuzz.WRatio(key, book_key)
-        )
+        # PRIORITY 1: Exact keyword / substring matching
+        if key in book_key:
 
-        # Accept exact, partial and similar matches
-        if score >= 60:
+            exact_matches.append(book)
 
-            results.append((book, score))
+        else:
 
-    # Sort by highest matching score
-    results.sort(
+            # PRIORITY 2: Fuzzy matching for spelling variations
+            score = max(
+                fuzz.ratio(key, book_key),
+                fuzz.partial_ratio(key, book_key),
+                fuzz.token_set_ratio(key, book_key),
+                fuzz.WRatio(key, book_key)
+            )
+
+            if score >= 85:
+                fuzzy_matches.append((book, score))
+
+    # Sort fuzzy matches by similarity
+    fuzzy_matches.sort(
         key=lambda item: item[1],
         reverse=True
     )
 
-    return [
-        book for book, score in results
+    # Exact matches always appear first
+    results = exact_matches + [
+        book for book, score in fuzzy_matches
     ]
 
+    return results
 
 # =====================================================
 # 6. CUSTOM CSS
